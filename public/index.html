@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Redokun API demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Redokun <span>API demo</span></div>
+    <div id="mode" class="mode"></div>
+  </header>
+
+  <main class="layout">
+    <section class="cms" aria-label="Example CMS">
+      <div class="cms-header">
+        <div>
+          <div class="cms-app">Acme CMS</div>
+          <div class="cms-breadcrumb">Products › <strong>Trail Runner X</strong></div>
+        </div>
+        <button id="reset" class="button ghost" type="button">Reset demo</button>
+      </div>
+
+      <nav id="tabs" class="tabs" aria-label="Languages"></nav>
+      <div id="page"></div>
+
+      <div class="cms-actions">
+        <label class="switch">
+          <input id="step-mode" type="checkbox">
+          <span>Step by step</span>
+        </label>
+        <button id="translate" class="button primary" type="button">Translate with Redokun</button>
+      </div>
+
+      <div id="preview" class="preview" aria-label="Preview"></div>
+    </section>
+
+    <section class="calls" aria-label="API calls">
+      <div class="calls-header">
+        <div>
+          <h1>What happens behind the button</h1>
+          <p>Every call your CMS makes to the Redokun API, with code you can copy.</p>
+        </div>
+        <button id="copy-script" class="button ghost" type="button">Copy full script</button>
+      </div>
+      <ol id="steps" class="steps"></ol>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
