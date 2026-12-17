@@ -340,10 +340,34 @@ for (const step of steps) {
 
 // The same flow in plain words, for the progress bar of the CMS. `steps` are indexes in `steps`.
 const STAGES = [
-  { title: 'Send the page', steps: [1, 2], running: 'Redokun receives the page and reads the text.', done: 'Page received.' },
-  { title: 'Translate', steps: [3, 4], running: 'Translation memory first, then AI for the new sentences.', done: 'Translated.' },
-  { title: 'Prepare the files', steps: [5, 6, 7], running: 'Redokun builds the translated pages.', done: 'Files ready.' },
-  { title: 'Update the pages', steps: [8], running: 'The CMS writes the translations into the page.', done: 'Pages updated.' },
+  {
+    title: 'Send the page',
+    steps: [1, 2],
+    intro: 'Your CMS sends this page to Redokun on its own. Nobody exports or uploads a file.',
+    running: 'Redokun receives the page and reads the text.',
+    done: 'Page received.',
+  },
+  {
+    title: 'Translate',
+    steps: [3, 4],
+    intro: 'Redokun reuses what your team already translated, and AI translates only the new text.',
+    running: 'Translation memory first, then AI for the new sentences.',
+    done: 'Translated.',
+  },
+  {
+    title: 'Prepare the files',
+    steps: [5, 6, 7],
+    intro: 'Redokun builds the translated version of the page, with the same structure as the original.',
+    running: 'Redokun builds the translated pages.',
+    done: 'Files ready.',
+  },
+  {
+    title: 'Update the pages',
+    steps: [8],
+    intro: 'Your CMS puts the translations in the right fields. Nobody copies and pastes.',
+    running: 'The CMS writes the translations into the page.',
+    done: 'Pages updated.',
+  },
 ];
 
 function languageName(code) {
@@ -633,7 +657,8 @@ function renderTracker() {
   const ready = steps.findIndex((step) => step.status === 'ready');
   const nextStage = STAGES.find((stage) => stage.steps.includes(ready));
   document.getElementById('tracker-next').innerHTML = nextStage
-    ? `<button class="button primary small" data-action="run" type="button">Next: ${escapeHtml(nextStage.title)} →</button>`
+    ? `<p class="tracker-intro"><strong>${escapeHtml(nextStage.title)}.</strong> ${escapeHtml(nextStage.intro)}</p>
+      <button class="button primary small" data-action="run" type="button">Next: ${escapeHtml(nextStage.title)} →</button>`
     : '';
 }
 

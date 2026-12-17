@@ -101,6 +101,7 @@ body.code-open .calls { display: block; }
 .cms-breadcrumb { font-size: 17px; margin-top: 2px; }
 .cms-actions { display: flex; align-items: center; gap: 14px; }
 .switch { display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer; }
+.switch small { display: block; font-size: 12px; color: var(--muted); }
 
 /* Progress tracker, in plain words */
 
@@ -144,7 +145,17 @@ body.code-open .calls { display: block; }
 .stage.idle .stage-title { color: var(--muted); }
 .stage-detail { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 .stage.error .stage-detail { color: var(--err); }
-.tracker-next:not(:empty) { margin-top: 14px; display: flex; justify-content: flex-end; }
+.tracker-next:not(:empty) {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tracker-intro { margin: 0; font-size: 14px; line-height: 1.45; }
 
 /* Language tabs */
 
