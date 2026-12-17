@@ -386,8 +386,10 @@ async function waitAndCount(step, message, ms = pollIntervalMs) {
   }
 }
 
+// Step mode pauses before each stage of the progress bar, not before each call.
 function gate(step) {
-  if (!document.getElementById('step-mode').checked) {
+  const startsStage = STAGES.some((stage) => steps[stage.steps[0]] === step);
+  if (!startsStage || !document.getElementById('step-mode').checked) {
     return Promise.resolve();
   }
   step.status = 'ready';
@@ -628,9 +630,10 @@ function renderTracker() {
     </li>`;
   }).join('');
 
-  const ready = steps.find((step) => step.status === 'ready');
-  document.getElementById('tracker-next').innerHTML = ready
-    ? `<button class="button primary small" data-action="run" type="button">Next: ${escapeHtml(ready.title)} →</button>`
+  const ready = steps.findIndex((step) => step.status === 'ready');
+  const nextStage = STAGES.find((stage) => stage.steps.includes(ready));
+  document.getElementById('tracker-next').innerHTML = nextStage
+    ? `<button class="button primary small" data-action="run" type="button">Next: ${escapeHtml(nextStage.title)} →</button>`
     : '';
 }
 
