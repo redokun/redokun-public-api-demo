@@ -207,6 +207,9 @@ curl "$API/v1/documents/${idOr('$DOCUMENT_ID')}/translations" \\
         const progress = data.translations
           .map((t) => `${t.language.code} ${Math.round(t.progress.completedPercentage)}%`)
           .join(' · ');
+        vars.progress = data.translations
+          .map((t) => `${languageName(t.language.code)} ${Math.round(t.progress.completedPercentage)}%`)
+          .join(' · ');
         if (data.translations.every((t) => t.status !== 'PRE_TRANSLATING')) {
           step.note = progress;
           return;
@@ -333,6 +336,18 @@ function preTranslationBody() {
 
 for (const step of steps) {
   Object.assign(step, { status: step.run ? 'idle' : 'info', note: '', responses: [], tab: 'js', open: false });
+}
+
+// The same flow in plain words, for the progress bar of the CMS. `steps` are indexes in `steps`.
+const STAGES = [
+  { title: 'Send the page', steps: [1, 2], running: 'Redokun receives the page and reads the text.', done: 'Page received.' },
+  { title: 'Translate', steps: [3, 4], running: 'Translation memory first, then AI for the new sentences.', done: 'Translated.' },
+  { title: 'Prepare the files', steps: [5, 6, 7], running: 'Redokun builds the translated pages.', done: 'Files ready.' },
+  { title: 'Update the pages', steps: [8], running: 'The CMS writes the translations into the page.', done: 'Pages updated.' },
+];
+
+function languageName(code) {
+  return LANGUAGES.find((language) => language.code === code)?.name ?? code;
 }
 
 // ---------------------------------------------------------------------------
@@ -486,8 +501,10 @@ function renderStep(step) {
 
   const statusChanged = !element.classList.contains(step.status);
   element.className = `step ${step.status}`;
+  renderTracker();
   if (statusChanged && (step.status === 'running' || step.status === 'ready' || step.status === 'error')) {
-    element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Scroll only the side panel, never the CMS.
+    document.getElementById('calls').scrollTo({ top: element.offsetTop - 90, behavior: 'smooth' });
   }
   element.innerHTML = `
     <div class="step-head">
@@ -558,19 +575,63 @@ function renderCms() {
 function renderPreview() {
   const translated = store.translations[activeLanguage]?.page;
   const page = activeLanguage === 'en' ? store.pages.en : translated;
+  const browserBar = `<div class="browser-bar"><i></i><i></i><i></i>
+    <div class="browser-url">acme-shop.com/${activeLanguage}/products/${PAGE_SLUG}</div></div>`;
   const element = document.getElementById('preview');
   if (!page) {
-    element.innerHTML = '<div class="preview-label">Live page preview</div><p>No page in this language yet.</p>';
+    element.innerHTML = `${browserBar}<div class="product-empty">This page does not exist in ${languageName(activeLanguage)} yet.</div>`;
     return;
   }
 
-  element.innerHTML = `
-    <div class="preview-label">Live page preview · ${activeLanguage.toUpperCase()}</div>
-    <h2>${escapeHtml(page.title ?? '')}</h2>
-    <p class="subtitle">${escapeHtml(page.subtitle ?? '')}</p>
-    <p>${escapeHtml(page.body ?? '')}</p>
-    <ul>${(page.features ?? []).map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
-    <span class="cta">${escapeHtml(page.cta ?? '')}</span>`;
+  element.innerHTML = `${browserBar}
+    <div class="product-image">👟</div>
+    <div class="product">
+      <h2>${escapeHtml(page.title ?? '')}</h2>
+      <p class="subtitle">${escapeHtml(page.subtitle ?? '')}</p>
+      <p>${escapeHtml(page.body ?? '')}</p>
+      <ul>${(page.features ?? []).map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
+      <span class="cta">${escapeHtml(page.cta ?? '')}</span>
+    </div>`;
+}
+
+function renderTracker() {
+  document.getElementById('tracker').innerHTML = STAGES.map((stage, index) => {
+    const statuses = stage.steps.map((stepIndex) => steps[stepIndex].status);
+    let status = 'idle';
+    if (statuses.includes('error')) {
+      status = 'error';
+    } else if (statuses.every((s) => s === 'done')) {
+      status = 'done';
+    } else if (statuses.includes('running')) {
+      status = 'running';
+    } else if (statuses.includes('ready')) {
+      status = 'ready';
+    } else if (statuses.includes('done')) {
+      status = 'running';
+    }
+
+    let detail = '';
+    if (status === 'running') {
+      detail = index === 1 && vars.progress ? vars.progress : stage.running;
+    } else if (status === 'ready') {
+      detail = 'Click “Next” to continue.';
+    } else if (status === 'done') {
+      detail = stage.done;
+    } else if (status === 'error') {
+      detail = `Something went wrong: ${stage.steps.map((i) => steps[i]).find((s) => s.status === 'error').note}`;
+    }
+    const icon = { done: '✓', error: '!' }[status] ?? `<span>${index + 1}</span>`;
+
+    return `<li class="stage ${status}">
+      <div class="stage-icon">${icon}</div>
+      <div><div class="stage-title">${stage.title}</div><div class="stage-detail">${escapeHtml(detail)}</div></div>
+    </li>`;
+  }).join('');
+
+  const ready = steps.find((step) => step.status === 'ready');
+  document.getElementById('tracker-next').innerHTML = ready
+    ? `<button class="button primary small" data-action="run" type="button">Next: ${escapeHtml(ready.title)} →</button>`
+    : '';
 }
 
 function fullScript() {
@@ -658,6 +719,23 @@ document.getElementById('reset').addEventListener('click', () => {
 });
 
 document.getElementById('copy-script').addEventListener('click', (event) => copy(event.target, fullScript()));
+
+document.getElementById('tracker-next').addEventListener('click', (event) => {
+  if (event.target.closest('[data-action="run"]') && releaseGate) {
+    releaseGate();
+  }
+});
+
+function setCodePanel(open) {
+  document.body.classList.toggle('code-open', open);
+  document.getElementById('toggle-code').textContent = open ? 'Hide the API calls' : 'Show the API calls';
+  localStorage.setItem(`${STORAGE_KEY}:code-open`, open ? '1' : '');
+}
+
+document.getElementById('toggle-code').addEventListener('click', () => {
+  setCodePanel(!document.body.classList.contains('code-open'));
+});
+setCodePanel(localStorage.getItem(`${STORAGE_KEY}:code-open`) === '1');
 
 async function copy(button, text) {
   await navigator.clipboard.writeText(text);

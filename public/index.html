@@ -11,7 +11,10 @@
 <body>
   <header class="topbar">
     <div class="brand">Redokun <span>API demo</span></div>
-    <div id="mode" class="mode"></div>
+    <div class="topbar-right">
+      <div id="mode" class="mode"></div>
+      <button id="toggle-code" class="button ghost small" type="button">Show the API calls</button>
+    </div>
   </header>
 
   <main class="layout">
@@ -21,33 +24,38 @@
           <div class="cms-app">Acme CMS</div>
           <div class="cms-breadcrumb">Products › <strong>Trail Runner X</strong></div>
         </div>
-        <button id="reset" class="button ghost" type="button">Reset demo</button>
+        <div class="cms-actions">
+          <button id="reset" class="button ghost" type="button">Reset demo</button>
+          <label class="switch">
+            <input id="step-mode" type="checkbox">
+            <span>Step by step</span>
+          </label>
+          <button id="translate" class="button primary" type="button">Translate with Redokun</button>
+        </div>
+      </div>
+
+      <div class="progress">
+        <ol id="tracker" class="tracker"></ol>
+        <div id="tracker-next" class="tracker-next"></div>
       </div>
 
       <nav id="tabs" class="tabs" aria-label="Languages"></nav>
-      <div id="page"></div>
-
-      <div class="cms-actions">
-        <label class="switch">
-          <input id="step-mode" type="checkbox">
-          <span>Step by step</span>
-        </label>
-        <button id="translate" class="button primary" type="button">Translate with Redokun</button>
+      <div class="cms-body">
+        <div id="page" class="editor"></div>
+        <div id="preview" class="preview" aria-label="Preview"></div>
       </div>
-
-      <div id="preview" class="preview" aria-label="Preview"></div>
     </section>
 
-    <section class="calls" aria-label="API calls">
+    <aside id="calls" class="calls" aria-label="API calls">
       <div class="calls-header">
         <div>
           <h1>What happens behind the button</h1>
           <p>Every call your CMS makes to the Redokun API, with code you can copy.</p>
         </div>
-        <button id="copy-script" class="button ghost" type="button">Copy full script</button>
+        <button id="copy-script" class="button ghost small" type="button">Copy full script</button>
       </div>
       <ol id="steps" class="steps"></ol>
-    </section>
+    </aside>
   </main>
 
   <script src="/app.js" type="module"></script>
