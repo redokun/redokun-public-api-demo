@@ -4,6 +4,8 @@ See how the [Redokun API](https://developers.redokun.com) works before you write
 
 This demo is a small fake CMS ("Acme CMS") with one product page. Click **Translate with Redokun** and the page is translated into French and German through the API. Then the translated text goes back into the CMS fields.
 
+![The demo after a translation: the Acme CMS product page with its English fields, a live preview and the French and German tabs](docs/screenshot.png)
+
 Open **Show the API calls** to see each request that the button sends, with the response it gets back. Every call comes with JavaScript and curl code that you can copy into your own integration.
 
 **📘 Documentation:** the full API reference, with authentication, errors and rate limits, is at **https://developers.redokun.com**. Read it when you build your own integration.
